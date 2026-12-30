@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: puts-general-code-in-utils
+context:
+  scaffold_script: project.sh

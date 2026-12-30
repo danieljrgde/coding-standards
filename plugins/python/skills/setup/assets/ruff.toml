@@ -1,0 +1,112 @@
+# Python coding standard: lint and format rules.
+#
+# The Python version comes from `requires-python` in pyproject.toml, so it is not set here.
+# Rules are listed explicitly because ruff's default set changes between releases.
+
+cache-dir = ".cache/ruff" # every tool caches under .cache/; ty keeps no cache
+line-length = 100
+
+[format]
+docstring-code-format = true
+
+[lint]
+# Preview rules only run when listed by their exact code, as those at the end are.
+preview = true
+explicit-preview-rules = true
+select = [
+    "A",    # shadowed builtins
+    "ANN",  # missing annotations
+    "ASYNC", # blocking calls in async code
+    "B",    # likely bugs
+    "BLE",  # blind except
+    "C4",   # comprehensions
+    "C90",  # cyclomatic complexity
+    "D",    # docstring format
+    "DTZ",  # naive datetimes
+    "E",    # pycodestyle errors
+    "ERA",  # commented-out code
+    "F",    # pyflakes
+    "FBT001", # flags passed by position
+    "FBT002", # same
+    "FURB", # modern replacements
+    "G",    # logging format
+    "I",    # import order
+    "ISC004", # a missing comma in a list of strings
+    "ICN",  # standard import aliases, such as `np`
+    "LOG",  # logging misuse
+    "N",    # naming
+    "PERF", # needless work in loops
+    "PGH004", # `noqa` without naming the rule
+    "PIE",  # redundant code
+    "PLC",  # pylint conventions
+    "PLE",  # pylint errors
+    "PLR0917", # more than five positional parameters
+    "PLR1", # pylint simplifications
+    "PLR5", # `else: if` instead of `elif`
+    "PLW",  # pylint warnings
+    "PT",   # pytest style
+    "PTH",  # pathlib over os.path
+    "RET",  # return flow
+    "RUF",  # ruff-specific
+    "S",    # security
+    "SIM",  # simplifications
+    "SLF",  # use of another object's private members
+    "TD003", # a TODO without a link
+    "TID",  # relative imports
+    "TRY",  # exception handling
+    "UP",   # outdated syntax
+    "W",    # pycodestyle warnings
+
+    # Preview rules
+    "B909",    # changing a collection while looping over it
+    "PLC2701", # importing private names
+    "RUF067",  # code in __init__.py beyond re-exports
+    "RUF069",  # comparing floats with ==
+]
+ignore = [
+    "ANN401",  # Any is sometimes the honest type at a boundary
+    "ASYNC109", # a timeout parameter is fine
+    "D100",    # D100 to D107: when to write a docstring is a judgment call
+    "D101",
+    "D102",
+    "D103",
+    "D104",
+    "D105",
+    "D106",
+    "D107",
+    "D417",    # requiring every argument to be described produces filler
+    "E501",    # the formatter owns line length
+    "PERF203", # try/except in a loop is often the correct shape
+    "S311",    # random is fine outside cryptography
+    "S603",    # flags nearly every subprocess call
+    "S607",    # flags calling tools found on PATH
+    "TRY003",  # flags most descriptive exception messages
+]
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.flake8-self]
+extend-ignore-names = ["_meta"] # public in Django despite the underscore
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[lint.pep8-naming]
+# Standard names in numerical code, such as X, X_train, d_K and `functional as F`
+extend-ignore-names = ["[A-Z]", "[A-Z]_*", "*_[A-Z]"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"**/{test_*,*_test,conftest}.py" = [
+    "ANN",  # tests don't need annotations
+    "FBT001", # parametrized flags
+    "PLC2701", # tests may reach into private code
+    "PLR0917", # tests may need many fixtures
+    "SLF",  # same
+    "S101", # assert is how tests check things
+    "S105", # fake credentials
+    "S106", # fake credentials
+]

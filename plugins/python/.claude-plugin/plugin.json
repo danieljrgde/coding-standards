@@ -1,0 +1,13 @@
+{
+  "name": "python",
+  "description": "Python coding standards, enforced with uv, ruff and ty.",
+  "version": "0.1.0",
+  "author": { "name": "danieljrgde" },
+  "license": "MIT",
+  "dependencies": [
+    {
+      "name": "astral",
+      "marketplace": "astral-sh"
+    }
+  ]
+}

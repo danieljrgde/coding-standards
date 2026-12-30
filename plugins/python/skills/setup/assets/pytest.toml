@@ -1,0 +1,8 @@
+# Python coding standard: tests.
+
+[pytest]
+strict = true                             # unknown marks, bad settings and passing xfails fail
+filterwarnings = ["error"]                # warnings fail, including files left open
+addopts = ["--import-mode=importlib"]     # test files in different folders may share a name
+testpaths = ["tests"]
+cache_dir = ".cache/pytest"               # every tool caches under .cache/

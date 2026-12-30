@@ -1,0 +1,17 @@
+{
+  "name": "coding-standards",
+  "owner": {
+    "name": "danieljrgde"
+  },
+  "metadata": {
+    "description": "Framework-agnostic coding standards for Claude Code."
+  },
+  "allowCrossMarketplaceDependenciesOn": ["astral-sh"],
+  "plugins": [
+    {
+      "name": "python",
+      "source": "./plugins/python",
+      "description": "Python coding standards, enforced with uv, ruff and ty."
+    }
+  ]
+}

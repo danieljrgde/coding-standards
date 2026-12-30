@@ -1,0 +1,42 @@
+{
+  "description": "Loads the Python standards, formats what Claude edits, and checks it with ruff and ty before Claude finishes.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-standards.sh"] }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/turn-start.sh"] }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(?!(Explore|claude-code-guide|statusline-setup|web-fetch)$)",
+        "hooks": [
+          { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/subagent-standards.sh"] }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/ruff-format.sh"], "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/before-finish.sh"], "timeout": 120 }
+        ]
+      }
+    ]
+  }
+}
