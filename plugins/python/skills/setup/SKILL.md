@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Set up the Python standard
 
-Until a project has its own configuration, the plugin's hooks check it with the files below. Its editor, CI and other people don't have the plugin, so each project needs its own copy. Astral's `uv`, `ruff` and `ty` skills cover how to run the tools.
+Until a project has its own configuration, the plugin's hooks check it with the settings below. Its editor, CI and other people don't have the plugin, so each project needs its own copy. Astral's `uv`, `ruff` and `ty` skills cover how to run the tools.
 
 ## 1. Set the Python version
 
@@ -24,23 +24,28 @@ ruff and ty read the version from there. If the project already allows an older 
 uv add --dev "ruff>=0.17.8" "ty>=1.5.0" "pytest>=9.2"
 ```
 
-You, the hooks and CI then all run the same versions. Older versions can't read the files below. Leave out pytest if you don't copy its configuration.
+You, the hooks and CI then all run the same versions. Older versions can't read the settings below. Leave out pytest if you don't copy its configuration.
 
-## 3. Copy the configuration
+## 3. Add the configuration to `pyproject.toml`
 
-Put these next to `pyproject.toml`:
+Copy the sections of [assets/pyproject.toml](assets/pyproject.toml) to the end of the project's `pyproject.toml`. Keep each heading, so it's clear where the settings of each tool start:
 
-- [ruff.toml](assets/ruff.toml)
-- [ty.toml](assets/ty.toml)
-- [pytest.toml](assets/pytest.toml), if the project uses pytest or has no tests yet
+```toml
+# ============================================================================
+# ruff: linting and formatting (Python coding standard)
+# ============================================================================
+```
+
+Copy the pytest section only if the project uses pytest or has no tests yet. Don't create a `ruff.toml`, `ty.toml` or `pytest.toml`.
 
 What to do with configuration that's already there:
 
 | You find | Do |
 |---|---|
-| A file that starts with `# Python coding standard` | It's an older copy. Show the user what changed in the standard, then update it. Keep the settings and exceptions the project added |
-| The project's own configuration of ruff, ty or pytest | Show the user what would change, and ask before replacing it. Carry over what describes the project, such as excluded folders |
-| `[tool.ruff]`, `[tool.ty]` or `[tool.pytest]` tables in `pyproject.toml` | Remove them once they're replaced, because the new files override them |
+| A section with `(Python coding standard)` in its heading | It's an older copy. Show the user what changed in the standard, then update it. Keep the settings and exceptions the project added |
+| The project's own `[tool.ruff]`, `[tool.ty]` or `[tool.pytest]` tables | Show the user what would change, and ask before replacing them. Carry over what describes the project, such as excluded folders. Never leave the same table twice, because the file then can't be read |
+| `[tool.pytest.ini_options]` | It's the older form, and can't be used together with `[tool.pytest]`. Move what the project needs into the new table |
+| `ruff.toml`, `.ruff.toml`, `ty.toml`, `pytest.toml` or `pytest.ini` | Move what the project needs into `pyproject.toml`, then delete the file, because it would override these sections. Ask first if the settings are the project's own |
 | black, isort, flake8, pylint, mypy or pyright | Remove their configuration. Ask first if CI still runs them |
 
 ## 4. Clean up old caches

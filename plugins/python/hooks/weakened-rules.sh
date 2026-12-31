@@ -41,13 +41,25 @@ weaker_python() {
     '
 }
 
+# Print the settings of a tool in the pyproject.toml on standard input, without comment lines.
+settings_of() {
+    awk -v start="[tool.$1" '
+        /^\[/ { next_char = substr($0, length(start) + 1, 1)
+                is_tool = index($0, start) == 1 && (next_char == "." || next_char == "]") }
+        is_tool && !/^ *(#|$)/
+    '
+}
+
 weaker_settings() {
     git diff --name-only --relative --diff-filter=MD "$base" -- \
         ruff.toml .ruff.toml ty.toml pytest.toml '**/ruff.toml' '**/.ruff.toml' '**/ty.toml' '**/pytest.toml' |
         sed 's/$/: changed the settings of a check/'
-    git diff -U0 --no-color --no-ext-diff --relative "$base" -- pyproject.toml |
-        grep -E '^[+-] *("[A-Z]+[0-9]+"|(extend-)?(select|ignore|exclude)|per-file-ignores|max-[a-z-]+|error-on-warning|filterwarnings|fail_under|\[tool\.(ruff|ty|pytest))' |
-        sed 's/^/pyproject.toml: changed the settings of a check: /'
+    for tool in ruff ty pytest; do
+        before=$(git show "$base:./pyproject.toml" 2>/dev/null | settings_of "$tool")
+        [ -n "$before" ] || continue # adding a tool isn't a weaker check
+        after=$(settings_of "$tool" < pyproject.toml 2>/dev/null)
+        [ "$before" = "$after" ] || echo "pyproject.toml: changed the settings of $tool"
+    done
 }
 
 touch "$state.weakened"

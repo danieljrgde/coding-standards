@@ -27,7 +27,7 @@ json_string() {
 }
 
 state=${TMPDIR:-/tmp}/python-standards-$(field session_id)
-standard=$CLAUDE_PLUGIN_ROOT/skills/setup/assets # configuration for projects that have none
+standard=$CLAUDE_PLUGIN_ROOT/skills/setup/assets/pyproject.toml # configuration for projects that have none
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 
 # Whether the project contains Python, or has no files yet.
@@ -67,7 +67,7 @@ command_for() {
 prepare_ruff() {
     ruff=$(command_for ruff) || return 1
     configures ruff && return
-    ruff_config=$standard/ruff.toml
+    ruff_config=$standard
     # ruff applies `requires-python` only to configuration it finds itself, so pass it on.
     ruff_target=$(sed -n 's/^requires-python *= *"[^0-9]*3\.\([0-9]*\).*/--target-version=py3\1/p' pyproject.toml 2>/dev/null)
     return 0

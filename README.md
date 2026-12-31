@@ -12,7 +12,7 @@ You need [uv](https://docs.astral.sh/uv/). In Claude Code, add Astral's marketpl
 /plugin install python@coding-standards
 ```
 
-Then, in each Python project, run `/python:setup` once. It adds the ruff, ty and pytest configuration, and offers a CI check.
+Then, in each Python project, run `/python:setup` once. It adds the ruff, ty and pytest configuration to `pyproject.toml`, each in its own marked section, and offers a CI check.
 
 ## What it does
 

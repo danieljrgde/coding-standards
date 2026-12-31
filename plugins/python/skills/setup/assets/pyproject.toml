@@ -1,15 +1,16 @@
-# Python coding standard: lint and format rules.
-#
-# The Python version comes from `requires-python` in pyproject.toml, so it is not set here.
+# ============================================================================
+# ruff: linting and formatting (Python coding standard)
+# ============================================================================
 # Rules are listed explicitly because ruff's default set changes between releases.
 
+[tool.ruff]
 cache-dir = ".cache/ruff" # every tool caches under .cache/; ty keeps no cache
 line-length = 100
 
-[format]
+[tool.ruff.format]
 docstring-code-format = true
 
-[lint]
+[tool.ruff.lint]
 # Preview rules only run when listed by their exact code, as those at the end are.
 preview = true
 explicit-preview-rules = true
@@ -83,23 +84,23 @@ ignore = [
     "TRY003",  # flags most descriptive exception messages
 ]
 
-[lint.mccabe]
+[tool.ruff.lint.mccabe]
 max-complexity = 10
 
-[lint.flake8-self]
+[tool.ruff.lint.flake8-self]
 extend-ignore-names = ["_meta"] # public in Django despite the underscore
 
-[lint.flake8-tidy-imports]
+[tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
-[lint.pep8-naming]
+[tool.ruff.lint.pep8-naming]
 # Standard names in numerical code, such as X, X_train, d_K and `functional as F`
 extend-ignore-names = ["[A-Z]", "[A-Z]_*", "*_[A-Z]"]
 
-[lint.pydocstyle]
+[tool.ruff.lint.pydocstyle]
 convention = "google"
 
-[lint.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 "**/{test_*,*_test,conftest}.py" = [
     "ANN",  # tests don't need annotations
     "FBT001", # parametrized flags
@@ -110,3 +111,31 @@ convention = "google"
     "S105", # fake credentials
     "S106", # fake credentials
 ]
+
+# ============================================================================
+# ty: type checking (Python coding standard)
+# ============================================================================
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"        # name the rule being ignored
+disjoint-cast = "error"                 # a cast that can't be true
+mismatched-sentinel-name = "error"      # GONE = sentinel("MISSING")
+missing-type-argument = "error"         # list[int], not list
+non-exhaustive-match = "error"          # a match that forgets a case
+possibly-unresolved-reference = "error" # a name that may be unset on some path
+redundant-condition-strict = "error"    # checking what the types already guarantee
+unsound-return = "error"                # returning Any as if it were a checked type
+
+# ============================================================================
+# pytest: tests (Python coding standard)
+# ============================================================================
+
+[tool.pytest]
+strict = true                             # unknown marks, bad settings and passing xfails fail
+filterwarnings = ["error"]                # warnings fail, including files left open
+addopts = ["--import-mode=importlib"]     # test files in different folders may share a name
+testpaths = ["tests"]
+cache_dir = ".cache/pytest"               # every tool caches under .cache/

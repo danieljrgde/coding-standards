@@ -25,5 +25,10 @@ FILES
 
 # Without the project's environment, ty can't find the installed packages.
 [ -d .venv ] || [ -n "$VIRTUAL_ENV" ] || set -- --ignore import-not-found "$@"
-check --config-file "$standard/ty.toml" "$@"
+
+# ty accepts only a ty.toml here, so make one from the [tool.ty] tables.
+ty_config=$(mktemp)
+trap 'rm -f "$ty_config"' EXIT
+awk '/^\[/ { is_ty = sub(/^\[tool\.ty\./, "[") } is_ty' "$standard" > "$ty_config"
+check --config-file "$ty_config" "$@"
 exit 0

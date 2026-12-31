@@ -4,7 +4,7 @@
 
 Take the first that fits:
 
-1. **Configuration.** If ruff or ty can enforce it, add it to the files in [setup/assets](plugins/python/skills/setup/assets). Check the rule against the current versions, not from memory.
+1. **Configuration.** If ruff or ty can enforce it, add it to the [configuration template](plugins/python/skills/setup/assets/pyproject.toml). Check the rule against the current versions, not from memory.
 2. **A hook,** if a script can check it and it must happen every time.
 3. **A skill,** if it takes judgment. Put details that only some tasks need in `references/`.
 4. **[core.md](plugins/python/core.md),** only if it matters for nearly every line of Python. Every session pays for its length, and hook output over 10,000 characters is cut off.
