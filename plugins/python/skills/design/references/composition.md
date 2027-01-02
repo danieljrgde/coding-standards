@@ -1,42 +1,6 @@
 # Composition
 
-## Share code with functions, not base classes
-
-**Don't**
-
-```python
-class CsvBase:
-    def write(self, rows: Rows) -> None: ...
-
-
-class SalesReport(CsvBase): ...  # a report isn't a kind of CSV writer
-
-
-class StockReport(CsvBase): ...
-```
-
-**Do this instead**
-
-```python
-def write_csv(rows: Rows, path: Path) -> None: ...
-
-
-write_csv(sales_rows(orders), path)
-write_csv(stock_rows(products), path)
-```
-
-| You want to | Use |
-|---|---|
-| Share code between classes | A function, or an object they both hold |
-| Swap one implementation for another | A protocol |
-| Add behavior around an existing object | A wrapper that holds it |
-| Represent a closed set of variants | Separate dataclasses in a union |
-| Plug into a framework that requires it | Inherit from its class |
-| Define an exception | Inherit from the closest one |
-
-Inherit only when every use of the parent also works with the child. A child that turns a method off, or a parent that checks which child it is, shows that they aren't related.
-
-**Unless** you own a small family that shares real behavior and varies in one step. Then an `ABC` with one abstract method is fine. Keep it one level deep.
+How parts get and use each other. For base classes, see [inheritance.md](inheritance.md).
 
 ## Pass dependencies in
 
@@ -111,7 +75,7 @@ class Mailer(Protocol):
 
 Define it next to the code that needs it, with only the methods that code calls. It also works with classes you don't own.
 
-**Unless** there's one implementation and tests can use it directly. Then name the class itself. You can add the protocol later without changing callers.
+**Unless** the project owns the family and its members share behavior, or users are meant to extend it. Then use an `ABC`, as [inheritance.md](inheritance.md) shows. And if there's one implementation that tests can use directly, you need neither. Name the class itself. You can add the protocol later without changing callers.
 
 ## Choose a variant once
 
@@ -143,7 +107,7 @@ Call this where the kind first becomes known, and pass the `Channel` on. Later c
 
 **Why:** with two `if` chains, a new kind will be forgotten in one of them.
 
-If the kinds differ only in values, one dict from kind to a frozen dataclass is enough.
+If the kinds differ only in values, let each case return the same frozen dataclass with its own values.
 
 ## Avoid shared global state
 

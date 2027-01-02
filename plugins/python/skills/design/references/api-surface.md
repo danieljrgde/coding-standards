@@ -131,6 +131,29 @@ def summarize(orders: Iterable[Order]) -> Summary: ...
 | Change a default | No, it silently changes behavior |
 | Raise a new kind of error | No, unless it inherits from one already documented |
 
-For a breaking change, add the new form, deprecate the old one as `documentation.md` in the `organization` skill shows, then remove it in a major release.
+For a breaking change, add the new form, [deprecate the old one](#deprecate-public-code-before-removing-it), then remove it in a major release.
 
 **Unless** you can update every caller, as inside one project. Then change it directly and leave nothing behind.
+
+## Deprecate public code before removing it
+
+**Don't**
+
+```python
+lookup_rate = find_rate  # old name, kept just in case
+```
+
+**Do this instead**
+
+```python
+from warnings import deprecated
+
+
+@deprecated("Use find_rate instead. Removed in 3.0.")
+def lookup_rate(weight_grams: int, country: str) -> Rate | None:
+    return find_rate(weight_grams, country)
+```
+
+Say what to use instead, and when the old name goes away.
+
+**Unless** only this project uses the code. Then rename it and update the callers, with nothing left behind.

@@ -170,6 +170,10 @@ def main() -> int:
         print(f"Error: {error}", file=sys.stderr)
         return 2
     return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())  # a plain main() drops the 2, and exits with success
 ```
 
 Turn errors the user can fix into a short message and a nonzero exit code. Let everything else show its traceback.

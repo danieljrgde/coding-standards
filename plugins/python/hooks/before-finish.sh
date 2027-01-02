@@ -1,11 +1,17 @@
 #!/bin/sh
-# Before Claude finishes: run the checks if this turn changed Python or its configuration.
+# Before Claude finishes: run the checks if Python code or a settings file changed since the user's message.
 # Sends Claude back at most twice per turn. After that, it shows the user what's left.
+# Once the checks pass, it asks Claude to look at the documentation, at most once per turn.
 
 . "$CLAUDE_PLUGIN_ROOT/hooks/common.sh"
 
-[ -n "$(edited -name '*.py' -o -name '*.pyi' -o -name ruff.toml -o -name .ruff.toml \
-    -o -name ty.toml -o -name pytest.toml -o -name pyproject.toml)" ] || exit 0
+before=$(cat "$snapshot.before" 2>/dev/null) # saved by turn-start.sh
+[ -n "$before" ] || exit 0
+after=$(take_snapshot)
+export before after
+
+touch "$snapshot.checked" # lets the next turn start from a new snapshot
+[ "$before" != "$after" ] || exit 0
 
 touch "$state.left" # findings the user has already been shown
 findings=$(
@@ -13,7 +19,15 @@ findings=$(
         printf '%s' "$input" | sh "$CLAUDE_PLUGIN_ROOT/hooks/$check.sh"
     done | new_findings "$state.left"
 )
-[ -n "$findings" ] || exit 0
+if [ -z "$findings" ]; then
+    [ -f "$state.docs-checked" ] && exit 0
+    request=$(printf '%s' "$input" | sh "$CLAUDE_PLUGIN_ROOT/hooks/docs-check.sh")
+    [ -n "$request" ] || exit 0
+    touch "$state.docs-checked"
+    rm -f "$snapshot.checked"
+    printf '%s\n' "$request" >&2
+    exit 2
+fi
 
 shown=$(printf '%s\n' "$findings" | head -n 50)
 total=$(printf '%s\n' "$findings" | wc -l | tr -d ' ')
@@ -28,6 +42,7 @@ if [ "$sent_back" -ge 2 ]; then
     exit 0
 fi
 echo $((sent_back + 1)) > "$state.sent-back"
+rm -f "$snapshot.checked"
 
 printf '%s\n' "The Python checks found the problems below." \
     "Fix the ones you caused, without suppressing them. Mention the others in your reply." \

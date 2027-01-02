@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: reuses-logic-from-another-module
-context:
-  scaffold_script: project.sh

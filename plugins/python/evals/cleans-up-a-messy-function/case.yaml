@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: cleans-up-a-messy-function
-context:
-  scaffold_script: project.sh

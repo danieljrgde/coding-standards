@@ -1,5 +1,5 @@
 #!/bin/sh
-# Print what ruff finds in the Python files that aren't pushed yet, except what was there before.
+# Print what ruff finds in the Python files Claude changed, except what was there before.
 # before-finish.sh runs it.
 
 . "$CLAUDE_PLUGIN_ROOT/hooks/common.sh"
@@ -9,17 +9,14 @@ check() {
     run_ruff check --quiet --output-format concise "$@" 2>&1
 }
 
-before=$(mktemp)
-trap 'rm -f "$before"' EXIT
-base=$(pushed_commit)
+known=$(mktemp)
+trap 'rm -f "$known"' EXIT
+tab=$(printf '\t')
 
-unpushed_python | while IFS= read -r file; do
-    git show "$base:./$file" 2>/dev/null | check --stdin-filename "$file" - > "$before"
-    check "$file" | new_findings "$before"
-done
-
-edited_python | while IFS= read -r file; do
-    if is_safe_to_format "$file" && ! run_ruff format --check --quiet "$file" >/dev/null 2>&1; then
-        echo "${file#./}: not formatted. Run: $ruff format ${ruff_config:+--config '$ruff_config' }'$file'"
+changed_python | while IFS=$tab read -r old file; do
+    snapshots show "$before:$old" 2>/dev/null | check --stdin-filename "$file" - > "$known"
+    check "$file" | new_findings "$known"
+    if is_safe_to_format "$old" "$file" && ! run_ruff format --check --quiet "$file" >/dev/null 2>&1; then
+        echo "$file: not formatted. Run: $ruff format ${ruff_config:+--config '$ruff_config' }'$file'"
     fi
 done

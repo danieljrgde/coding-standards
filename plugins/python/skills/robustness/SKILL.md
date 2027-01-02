@@ -1,6 +1,6 @@
 ---
 name: robustness
-description: Decides how Python code behaves when something goes wrong, covering which errors to raise, catch or let through, untrusted input and paths, timeouts and retries, concurrency, files, connections and cleanup, logging, configuration and secrets, and traps with dates, money, rounding, copies, caches and generators. Use when writing or reviewing code that raises or catches exceptions, reads files or user input, calls a network, database or subprocess, uses async, threads or processes, runs unattended, logs, reads environment variables, or calculates with dates or money. To find the cause of a failure that already happens, use debugging first.
+description: Decides how Python code behaves when something goes wrong, covering which errors to raise, catch or let through, untrusted input and paths, timeouts and retries, concurrency, files, connections and cleanup, logging, configuration and secrets, and traps with dates, money, rounding, copies, caches and generators. Use when writing or reviewing code that raises or catches exceptions, reads files or user input, calls a network, database or subprocess, uses async, threads or processes, runs unattended, logs or should log, reads environment variables, or calculates with dates or money. To find the cause of a failure that already happens, use debugging first.
 ---
 
 # Python robustness
@@ -38,6 +38,16 @@ def fetch_balance(account: str) -> Decimal:
     return bank.balance(account)
 ```
 
+## Improving code that exists
+
+Follow each way the code can end without doing what the caller asked: an early `return`, an empty result, a `continue`, a status that's set and never read. For each one, decide who has to know:
+
+- **The caller:** raise, or return it as part of the result.
+- **Whoever runs the program:** log it, as [logging.md](references/logging.md#log-what-would-otherwise-stay-invisible) shows.
+- **Nobody:** leave it, and say why in a comment if it isn't obvious.
+
+Also remove what only looks robust: checks for what the types already rule out, `except` blocks that log and raise again, and defaults that hide a missing value.
+
 ## Read what you need
 
 | You're about to | Read |
@@ -47,7 +57,7 @@ def fetch_balance(account: str) -> Decimal:
 | Call a network, database, subprocess or model | [external-calls.md](references/external-calls.md) |
 | Open, lock or start something that must be closed or stopped | [resources.md](references/resources.md) |
 | Run several things at once, or write async code | [concurrency.md](references/concurrency.md) |
-| Log something | [logging.md](references/logging.md) |
+| Log something, or decide where logs are missing | [logging.md](references/logging.md) |
 | Read a setting or a secret | [configuration.md](references/configuration.md) |
 | Calculate with dates or money, or share, copy or cache objects | [pitfalls.md](references/pitfalls.md) |
 

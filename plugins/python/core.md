@@ -16,11 +16,12 @@ Take the first option that works:
 
 Then load the skill that fits:
 
-- `python:design` for new types, classes, public functions or dependencies.
+- `python:design` for new types, classes, public functions or dependencies, and to improve or simplify code that exists.
 - `python:organization` for new files, names, restructuring, or a function that another module has or could use.
 - `python:robustness` for errors, input, files, network calls, logging or settings, and for dates, money or anything lazy or cached.
 - `python:debugging` when something fails, hangs, is slow or gives a wrong result, before you change any code.
 - `python:testing` for any test.
+- `python:documentation` for docstrings, READMEs and documentation pages, and when a change makes them wrong.
 
 ## While you write
 
@@ -37,9 +38,9 @@ Where several forms would work, take this one:
 | To | Use | Not |
 |---|---|---|
 | Group into a dict | `defaultdict`, returned as `dict(...)` | `if key not in d` |
-| Choose a value | A dict | An `if` chain |
+| Choose a value by a key that comes from data | A dict | An `if` chain |
 | Branch on type or structure | `match` | `isinstance` chains |
-| Match on your own enum or union | Every case listed, so ty reports a forgotten one | `case _` |
+| Branch on your own enum or union, or choose a value by it | `match` with every case listed, so ty reports a forgotten one | A dict, or `case _` |
 | Walk two sequences together | `zip(a, b, strict=True)`, unless stopping early is intended | Indexes |
 | Hold named fields | A frozen dataclass | A dict or a long tuple |
 

@@ -37,6 +37,7 @@ select = [
     "LOG",  # logging misuse
     "N",    # naming
     "PERF", # needless work in loops
+    "PGH003", # `type: ignore` without naming the rule
     "PGH004", # `noqa` without naming the rule
     "PIE",  # redundant code
     "PLC",  # pylint conventions

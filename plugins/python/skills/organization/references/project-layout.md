@@ -38,6 +38,28 @@ project/
 
 `src/` makes tests run against the installed package, so packaging mistakes show up early.
 
+## Read the tree as a whole
+
+Print the files without opening them, and check that they tell what the project does:
+
+```bash
+git ls-files -co --exclude-standard '*.py'
+```
+
+| You see | Likely fix |
+|---|---|
+| You can't tell from the names where a given change goes | Rename the files after the ideas |
+| A folder that explains nothing its files don't | Remove the folder |
+| Several modules at the top that always change together | A package for them |
+| Files about one idea in different folders | Move them together |
+| One file far larger than the rest, with two ideas in it | Split it |
+| Many files with one tiny class each | Merge those that are read together |
+| A package next to a module that holds the rest of its idea | Move the module into the package |
+
+Files next to each other should be at the same level: `invoicing.py`, `shipping/` and `payments.py` are, but `invoicing.py` and `round_cents.py` aren't. A mix of folders and single files is fine, because ideas differ in size.
+
+Decide on the whole new tree before moving the first file, and show it in your reply as old path and new path.
+
 ## Group by idea, not by kind
 
 **Don't**
@@ -73,6 +95,31 @@ shop/
 | Starting the program | `__main__.py` or the framework's entry point, kept thin |
 | Test helpers and fixtures | The nearest `conftest.py` |
 | Data files the package needs | Inside the package, read with `importlib.resources` |
+
+## Keep tool settings in `pyproject.toml`
+
+**Don't**
+
+```text
+project/
+├── pyproject.toml
+├── pytest.toml
+├── ruff.toml
+└── ty.toml
+```
+
+**Do this instead**
+
+```text
+project/
+└── pyproject.toml    with [tool.pytest], [tool.ruff] and [tool.ty]
+```
+
+**Why:** there's one place to look. A separate file also silently overrides the same tool's tables in `pyproject.toml`.
+
+When you improve a project that has such files, merge them. Put `tool.` and the tool's name in front of each table: `[lint]` in `ruff.toml` becomes `[tool.ruff.lint]`, and `[pytest]` in `pytest.toml` becomes `[tool.pytest]`. Keep every setting and comment. Delete the old files, then check that each tool still reports the same as before.
+
+**Unless** the tool can't read `pyproject.toml`, as with `.pre-commit-config.yaml`, or a subfolder needs settings of its own.
 
 ## Point dependencies one way
 

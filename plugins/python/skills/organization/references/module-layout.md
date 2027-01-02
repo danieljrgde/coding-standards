@@ -83,13 +83,14 @@ run(settings)
 **Do this instead**
 
 ```python
-def main() -> None:
+def main() -> int:
     settings = load_settings()
     run(settings)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
 ```
 
 **Unless** a framework expects a module-level object, such as an app or a router. Create it there, and keep slow setup in its startup hook.
@@ -142,4 +143,55 @@ def import_orders(path: Path) -> None:
     save(orders)
 ```
 
-Separate steps inside a function with one blank line. If you want a heading, extract a function or split the module.
+Separate steps inside a function with one blank line. If you want a heading there, extract a function.
+
+## Use a heading only for what the names don't say
+
+Between classes or methods, a heading has to add something. Most repeat the code below them, and then go stale when someone adds a class in the wrong place.
+
+**Don't**
+
+```python
+# ------------------------------ #
+# --- ENUMS -------------------- #
+# ------------------------------ #
+
+
+class Status(Enum): ...
+
+
+# ------------------------------ #
+# --- INTERNAL ----------------- #
+# ------------------------------ #
+
+
+def _parse(line: str) -> Status: ...
+```
+
+**Do this instead**
+
+```python
+class Status(Enum): ...
+
+
+def _parse(line: str) -> Status: ...
+```
+
+A heading is worth keeping when it says who may call the methods below it, or groups the many small methods of one large class:
+
+```python
+class Library:
+    # --- FOR MEMBERS ---
+
+    def borrow(self, book: Book) -> Loan: ...
+
+    # --- FOR STAFF ---
+
+    def write_off(self, book: Book) -> None: ...
+```
+
+- **One line each,** in the same style across the project.
+- **Label every public group, or none.** Otherwise code seems to belong to the heading above it. Private members need no heading, because the underscore says it.
+- **Many headings in one file are a hint.** If a section could be a module with a name of its own, split it off.
+
+In an existing project, keep useful headings in its own style, and remove the others when you improve the file.

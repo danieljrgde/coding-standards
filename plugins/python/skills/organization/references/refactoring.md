@@ -44,7 +44,7 @@ If a step breaks something and the reason isn't clear within minutes, undo it an
 4. **Merge duplicates,** as [shared-code.md](shared-code.md) shows. Check first that they really do the same, including at the edges.
 5. **Move** pieces to the module that owns them.
 
-Stop when the code is clear enough for the task at hand. It doesn't have to be perfect.
+If the classes themselves are the problem, decide what should exist first, as `improving-code.md` in the `design` skill shows. Then follow this order to get there.
 
 ## Replace large parts gradually
 
@@ -52,6 +52,14 @@ Stop when the code is clear enough for the task at hand. It doesn't have to be p
 
 **Do this instead:** put the new version behind the function that callers already use, move one case at a time, and delete the old path for each case as you go.
 
-## Ask before you widen it
+## Match the size of the request
 
-Clean up the code the task names. If the real problem is elsewhere, or a public name or file format would have to change, say so and let the user decide.
+| The user asked to | Change |
+|---|---|
+| Fix or add something | Only what the task needs. Mention the rest |
+| Clean up a function, class or module | All of it, and its callers. If the real problem is elsewhere, say so |
+| Improve a project or a package | Everything in it that's weak: classes, names, files. Don't stop at the easy parts |
+
+Finish what you start. A codebase with half its names changed is worse than before.
+
+Ask before changing what people outside the project rely on: public names of a released library, file formats, command-line options. Put all of those in one list and ask once. Inside the project, don't ask for each step.

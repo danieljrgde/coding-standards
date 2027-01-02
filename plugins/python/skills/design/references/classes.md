@@ -1,6 +1,6 @@
 # Classes
 
-## Write a class only for shared, changing state
+## Know what a class is for
 
 **Don't**
 
@@ -26,6 +26,7 @@ def format_price(amount: Decimal, currency: str) -> str:
 | One method besides `__init__` | A function, or `functools.partial` to fix its settings |
 | Only static methods | Functions in a module |
 | State that several methods share and change | A class |
+| A family of interchangeable parts, each with its own settings | A class for each, with a shared parent or protocol |
 
 **Unless** a framework expects a class.
 

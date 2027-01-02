@@ -8,6 +8,42 @@
 | Tell an operator what happened | `logger` |
 | Tell the caller it failed | An exception, without logging it as well |
 
+## Log what would otherwise stay invisible
+
+Go through the code and ask at each decision: if this surprised someone, could they find out why?
+
+**Don't**
+
+```python
+def assign(job: Job, workers: Sequence[Worker]) -> None:
+    free = [worker for worker in workers if worker.can_take(job)]
+    if not free:
+        job.status = JobStatus.SKIPPED  # someone will spend an hour on this
+        return
+    free[0].take(job)
+```
+
+**Do this instead**
+
+```python
+def assign(job: Job, workers: Sequence[Worker]) -> None:
+    free = [worker for worker in workers if worker.can_take(job)]
+    if not free:
+        job.status = JobStatus.SKIPPED
+        logger.warning("Skipped job: job=%s reason=no_free_worker", job.id)
+        return
+    free[0].take(job)
+```
+
+| Worth a line | Not worth a line |
+|---|---|
+| Work that was refused, skipped, cut short or retried | A function that was entered or left |
+| The start and end of a run, with its main numbers | A result the caller gets back anyway |
+| A choice made for the user, such as a fallback | A pure calculation |
+| A call to another system that failed or was slow | Each step of a loop, above `DEBUG` |
+
+In a loop that runs millions of times, even a `DEBUG` line that's switched off costs time. Log the decisions in it, not the steps.
+
 ## Set it up once
 
 **Don't**
@@ -30,7 +66,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO)
 ```
 
-Only the entry point sets levels, formats and destinations. A library never does.
+Only the entry point sets levels, formats and destinations. A library only creates loggers, and mentions in its README how to switch them on. Its users decide what they see, so keep normal events at `DEBUG` there.
 
 ## Write lines you can search
 

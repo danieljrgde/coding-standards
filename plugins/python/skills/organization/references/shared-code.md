@@ -126,13 +126,9 @@ def member_price(price: Decimal) -> Decimal:
 
 ## Decide where it belongs
 
-Take the first that fits:
+Follow the order in [Where does this code go?](../SKILL.md#where-does-this-code-go) The module that owns the idea may be the one that has the function now, or the one you're writing. If it needs a new module, name that after the idea, such as `late_fees.py`, and import it in both.
 
-1. **It's about one idea.** Put it in the module that owns the idea. That may be the module that has it now, or the one you're writing.
-2. **It's about an idea neither module owns.** Create a module named after it, such as `late_fees.py`, and import it in both.
-3. **It isn't about this project at all.** Put it in `utils/`.
-
-Then check the direction of the import. If it would be circular, or a basic module would import a feature, the function belongs lower down. That's usually option 2.
+Then check the direction of the import. If it would be circular, or a basic module would import a feature, the function belongs lower down, usually in a new module.
 
 Move it, update every caller and delete the old copy in the same change. Never leave a second copy "for now".
 

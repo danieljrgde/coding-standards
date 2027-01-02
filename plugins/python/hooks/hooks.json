@@ -1,5 +1,5 @@
 {
-  "description": "Loads the Python standards, formats what Claude edits, and checks it with ruff and ty before Claude finishes.",
+  "description": "Loads the Python standards, reminds Claude of the skills that fit, formats what Claude edits, checks it with ruff and ty before Claude finishes, and asks whether the documentation still fits.",
   "hooks": {
     "SessionStart": [
       {
@@ -28,6 +28,18 @@
         "matcher": "Edit|Write",
         "hooks": [
           { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/ruff-format.sh"], "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/remind-skills.sh"], "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          { "type": "command", "command": "sh", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/note-skill.sh"] }
         ]
       }
     ],

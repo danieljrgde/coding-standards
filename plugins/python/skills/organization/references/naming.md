@@ -2,6 +2,45 @@
 
 A good name lets the reader skip the definition. ruff checks the letter case, so this is about the words.
 
+## Learn the project's words first
+
+Names come from the subject, not from programming. Read the README, the main classes and the tests, and note the word for each main idea and what it means there. If the field has an established term, use it with its exact meaning: a library lends `loans`, not `borrow_items`.
+
+Then look for the two ways a vocabulary breaks:
+
+| Problem | Example | Fix |
+|---|---|---|
+| Two words for one idea | `Customer` here, `client` there | Pick the one the field uses, and rename the other |
+| One word for two ideas | `Loan` is a request in one module, and a book that's out in another | Give each its own: `LoanRequest`, `Loan` |
+
+## Judge names as a set
+
+Write the names of a module or family below each other, and read only that list.
+
+**Don't**
+
+```python
+class FixedShipping(ShippingRate): ...
+class ShippingByWeight(ShippingRate): ...
+class ZoneRateCalculator(ShippingRate): ...
+```
+
+**Do this instead**
+
+```python
+class FixedRate(ShippingRate): ...
+class WeightRate(ShippingRate): ...
+class ZoneRate(ShippingRate): ...
+```
+
+- **Members of a family share a pattern:** what makes each one different, then what they all are.
+- **Opposites match:** `open` and `close`, `start` and `stop`, not `start` and `finish_up`.
+- **The call reads well.** Judge a name where it's used: `rates.cheapest(parcel)`, not at its definition.
+- **The name covers all of it.** If a class outgrew its name, rename the class or move the extra work out.
+- **A module is named for what's in it.** Someone looking for `Loan` should guess the file. `base.py`, `core.py` and `types.py` say where code sits in the design, not what it is.
+
+A rename is worth it when the old name misleads or breaks the pattern, not when yours is only a little nicer.
+
 ## Name values for what they mean
 
 **Don't**
