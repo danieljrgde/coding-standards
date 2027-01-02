@@ -18,16 +18,11 @@ Show the mistake, then what to do instead, in the smallest example that makes th
 ## Checking a change
 
 ```bash
+uvx pytest
 claude plugin validate .
 claude plugin validate plugins/python
 ```
 
-To try it, start Claude Code with `claude --plugin-dir plugins/python`, with Astral's plugin installed.
+The [tests](tests) are free, because no model runs. They send the hooks the same events as Claude Code, from a throwaway project, and run ruff on every "Do this instead" example. They also run on GitHub, on Linux and macOS.
 
-The evals in [plugins/python/evals](plugins/python/evals) compare Claude with and without the plugin. They're optional, because they use your Claude plan or API credit. Run one case at a time:
-
-```bash
-plugins/python/evals/run.sh --case finds-the-cause --runs 1
-```
-
-Don't reuse an example from the skills in an eval case. It would only show that Claude can copy it.
+When you fix a hook, first add a test that fails. To try a change yourself, start Claude Code with `claude --plugin-dir plugins/python`, with Astral's plugin installed.
